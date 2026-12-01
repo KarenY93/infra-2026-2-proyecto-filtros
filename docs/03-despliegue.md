@@ -164,7 +164,9 @@ $ gcloud compute disks list --project=infra-filtros-2026-av
 Listed 0 items.
 ```
 
-- **Gasto del crédito**: el clúster zonal estuvo encendido $\approx 22$ minutos (3 nodos `e2-standard-2` + 2 GiB `pd-balanced`, plano de control zonal cubierto por el nivel gratuito de GKE), con un costo estimado inferior a **\$0,10 USD** sobre el cupón de \$50 USD. *(Actualizar aquí con el monto exacto y captura del tablero de facturación de GCP una vez se refleje el corte diario).*
+- **Gasto del crédito**: el clúster zonal estuvo encendido $\approx 22$ minutos (3 nodos `e2-standard-2` + 2 GiB `pd-balanced`, plano de control zonal cubierto por el nivel gratuito de GKE), con un gasto total real de **\$0,08 USD** sobre el cupón de \$50,00 USD (`Parallel and distributed infrastructures G51`, saldo restante: **\$49,92 USD**).
+
+![Evidencia del tablero de facturación de Google Cloud](./evidencias/facturacion-gcp.png)
 
 ## 4. Medición de *throughput* (local y nube)
 
