@@ -18,7 +18,7 @@ spec:
       containers:
         - name: trabajador
           # Etiqueta inmutable; el flujo de GitHub Actions actualiza este campo con ${{ github.sha }}
-          image: us-central1-docker.pkg.dev/PROYECTO_GCP/filtros/trabajador:0.1.0
+          image: us-central1-docker.pkg.dev/infra-filtros-2026-av/filtros/trabajador:476b0a2
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
