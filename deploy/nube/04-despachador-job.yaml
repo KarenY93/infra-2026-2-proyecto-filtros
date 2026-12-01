@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: despachador
+  labels:
+    app: despachador
+    app.kubernetes.io/part-of: servicio-filtros
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: despachador
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: despachador
+          # Etiqueta inmutable; el flujo de GitHub Actions actualiza este campo con ${{ github.sha }}
+          image: us-central1-docker.pkg.dev/PROYECTO_GCP/filtros/despachador:0.1.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: config-servicio
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: datos-lote
+              mountPath: /datos
+      volumes:
+        - name: datos-lote
+          persistentVolumeClaim:
+            claimName: lote-pvc

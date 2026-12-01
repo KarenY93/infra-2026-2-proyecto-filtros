@@ -12,3 +12,8 @@ prueba_reduccion
 *.pgm
 !motor/tests/datos/*.ppm
 !motor/tests/datos/*.pgm
+
+# artefactos de Python y compilación
+__pycache__/
+*.pyc
+build/

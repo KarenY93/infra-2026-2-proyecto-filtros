@@ -143,3 +143,22 @@ De ellas depende que la comparación byte a byte signifique algo.
 3. **Las reducciones son sobre enteros.** El histograma acumula contadores
    enteros y Otsu trabaja sobre el histograma, así que el resultado no depende
    del orden en que los hilos acumulen.
+
+## Servicio local con Docker Compose
+
+El servicio completo (trabajador HTTP con el motor C++, despachador concurrente
+y volumen de almacenamiento) se construye y ejecuta con una sola orden:
+
+```console
+# Con 1 trabajador (lote de 64 imágenes de 1024x1024)
+$ docker compose -f deploy/local/docker-compose.yml up --build --scale trabajador=1 --abort-on-container-exit --exit-code-from despachador
+
+# Con 4 trabajadores
+$ docker compose -f deploy/local/docker-compose.yml up --build --scale trabajador=4 --abort-on-container-exit --exit-code-from despachador
+```
+
+Para detener y limpiar los contenedores:
+
+```console
+$ docker compose -f deploy/local/docker-compose.yml down
+```
