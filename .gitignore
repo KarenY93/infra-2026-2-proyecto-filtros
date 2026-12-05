@@ -3,6 +3,8 @@ motor/motor
 motor/comparar
 motor/generar
 motor/arnes
+prueba_filtros
+prueba_reduccion
 *.o
 
 # imágenes de trabajo: la de medición la escribe el generador
@@ -10,3 +12,8 @@ motor/arnes
 *.pgm
 !motor/tests/datos/*.ppm
 !motor/tests/datos/*.pgm
+
+# artefactos de Python y compilación
+__pycache__/
+*.pyc
+build/

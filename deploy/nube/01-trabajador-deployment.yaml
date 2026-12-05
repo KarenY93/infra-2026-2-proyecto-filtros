@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trabajador
+  labels:
+    app: trabajador
+    app.kubernetes.io/part-of: servicio-filtros
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: trabajador
+  template:
+    metadata:
+      labels:
+        app: trabajador
+    spec:
+      containers:
+        - name: trabajador
+          # Etiqueta inmutable; el flujo de GitHub Actions actualiza este campo con ${{ github.sha }}
+          image: us-central1-docker.pkg.dev/infra-filtros-2026-av/filtros/trabajador:476b0a2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: OMP_NUM_THREADS
+              valueFrom:
+                configMapKeyRef:
+                  name: config-servicio
+                  key: OMP_NUM_THREADS
+            - name: PORT
+              value: "8000"
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "512Mi"
+            limits:
+              cpu: "2000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3

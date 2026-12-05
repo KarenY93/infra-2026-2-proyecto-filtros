@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config-servicio
+  labels:
+    app.kubernetes.io/part-of: servicio-filtros
+data:
+  OMP_NUM_THREADS: "2"
+  FILTROS: "gris,gaussiano,sobel,otsu"
+  CONCURRENCIA: "8"
+  URL_TRABAJADOR: "http://trabajador:8000"
+  NUM_IMAGENES: "64"
+  TAMANO_IMAGEN: "1024"
+  ENTORNO: "gke"
+  TRABAJADORES: "3"
