@@ -38,10 +38,10 @@ Para coordenadas $(x, y)$ fuera de los límites $[0, W-1] \times [0, H-1]$ se ap
 
 La corrección funcional se verifica en `motor/tests/` mediante dos mecanismos:
 
-1. **Pruebas unitarias (`prueba_filtros`)**: validan casos base, manejo de bordes y equivalencia entre `gaussiano_secuencial` y `gaussiano_directo_secuencial` (diferencia máxima `[COMPLETAR: 0 o ±1 por redondeo]`).
+1. **Pruebas unitarias (`prueba_filtros`)**: validan casos base, manejo de bordes y equivalencia entre `gaussiano_secuencial` y `gaussiano_directo_secuencial` (`ok    gaussiano separable igual a la convolución directa 5x5` y `ok    Sobel paralelo y secuencial, imagen plana y validación`).
 2. **Comparación byte a byte (`comparar` y `tests/pruebas.sh`)**:
    - Compara la salida de `./motor gaussiano` y `./motor sobel` contra las imágenes de referencia en `motor/tests/datos/`.
-   - Compara la versión paralela contra la secuencial sobre una imagen generada de $512 \times 512$ con distintos conteos de hilos (`OMP_NUM_THREADS=1` y `8`), verificando coincidencia exacta (`[COMPLETAR: salida real de bash tests/pruebas.sh]`).
+   - Compara la versión paralela contra la secuencial sobre una imagen generada de $512 \times 512$ con distintos conteos de hilos (`OMP_NUM_THREADS=1` y `8`), verificando coincidencia exacta (`ok    gaussiano idéntico a la secuencial con 1 hilo(s)`, `8 hilo(s)`; `ok    gris,sobel idéntico a la secuencial con 1 hilo(s)`, `8 hilo(s)`; `ok    gris,gaussiano,sobel idéntico a la secuencial con 1 hilo(s)`, `8 hilo(s)` — resultado final: `todas las pruebas pasaron`).
 
 ---
 
