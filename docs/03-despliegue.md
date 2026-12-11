@@ -190,3 +190,54 @@ Dar más hilos a una réplica conviene cuando se busca reducir la **latencia** d
 ## 5. Automatización con GitHub Actions y calidad con SonarQube
 
 > *Sección asignada a Persona A (flujo de GitHub Actions, autenticación WIF/llave, evidencia del rollout y configuración/hallazgos de SonarQube).*
+
+
+---
+
+## 4. Integración continua, calidad y despliegue automático (GitHub Actions y SonarQube)
+
+El flujo de integración y entrega continua está definido en [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml) y se ejecuta en cada `push` o `pull_request` hacia `main`, con control de `concurrency` (`cancel-in-progress: true`) para evitar despliegues simultáneos.
+
+### Diagrama del flujo
+
+```mermaid
+flowchart LR
+    A["Push / PR a main"] --> B["build<br/>g++ -Wall -Wextra + warnings críticos"]
+    B --> C["test<br/>prueba_filtros, prueba_reduccion, pruebas.sh"]
+    B --> D["sonar<br/>build-wrapper + SonarCloud Scan"]
+    C --> E{"¿Rama main y evento push?"}
+    D --> E
+    E -- Sí --> F["publish-and-deploy<br/>WIF → Artifact Registry → GKE rollout"]
+    E -- No --> G["Fin (solo verificación)"]
+```
+
+### Descripción de los *jobs*
+
+1. **`build` (Compilación C++/OpenMP)**:
+   - Usa `actions/cache` sobre `~/.ccache` para acelerar compilaciones repetidas.
+   - Compila con `-std=c++17 -O2 -Wall -Wextra -fopenmp` y promueve a error los *warnings* críticos (`-Werror=return-type -Werror=uninitialized -Werror=sign-compare -Werror=unused-variable`).
+   - **Decisión técnica**: se optó por fallar únicamente ante *warnings* críticos en lugar de `-Werror` global para evitar que diferencias menores entre versiones de `g++` bloqueen el *pipeline* por avisos informativos, manteniendo tolerancia cero ante errores de retorno, variables sin inicializar o comparaciones con signo.
+   - Sube los binarios compilados como artefacto (`motor-binarios`) para reutilizarlos en `test`.
+
+2. **`test` (Pruebas de corrección)**:
+   - Depende de `build` (`needs: build`).
+   - Ejecuta `./prueba_filtros`, `./prueba_reduccion` y `bash tests/pruebas.sh` (comparador byte a byte `./comparar` contra imágenes de referencia y entre versiones secuencial y paralela).
+
+3. **`sonar` (Análisis estático con SonarQube / SonarCloud)**:
+   - Depende de `build`.
+   - Descarga `build-wrapper-linux-x86-64`, envuelve `make all` para capturar las banderas exactas de compilación C++ en `bw-output/`, y ejecuta `SonarSource/sonarcloud-github-action` usando [`sonar-project.properties`](../sonar-project.properties).
+
+4. **`publish-and-deploy` (Publicación y despliegue en GKE)**:
+   - Depende de `test` y `sonar`, y solo se ejecuta en `push` a `main`.
+   - **Autenticación**: usa **Workload Identity Federation (WIF)** mediante `google-github-actions/auth@v2` (`id-token: write`), evitando almacenar llaves JSON estáticas de larga duración en los secretos de GitHub.
+   - **Estrategia de etiquetado**: construye `trabajador/Dockerfile` con caché de Buildx (`type=gha`) y publica la imagen en `us-central1-docker.pkg.dev/infra-filtros-2026-av/filtros/trabajador:${{ github.sha }}`. Se usa exclusivamente el SHA del commit (etiqueta inmutable, nunca `latest`) para garantizar trazabilidad y reproducibilidad en GKE.
+   - **Despliegue y verificación**: actualiza el contenedor `trabajador` del Deployment `trabajador` con `kubectl set image` y verifica la estabilización mediante `kubectl rollout status deployment/trabajador -n default --timeout=180s`, fallando explícitamente si el *rollout* excede los 180 segundos.
+
+### Hallazgos de SonarQube corregidos
+
+> [COMPLETAR tras ejecutar el primer análisis en SonarCloud/SonarQube con `SONAR_TOKEN` configurado]
+
+| # | Regla Sonar | Archivo y línea | Por qué importaba | Cómo se corrigió |
+|---|---|---|---|---|
+| 1 | `[COMPLETAR]` | `[COMPLETAR]` | `[COMPLETAR]` | `[COMPLETAR]` |
+| 2 | `[COMPLETAR]` | `[COMPLETAR]` | `[COMPLETAR]` | `[COMPLETAR]` |
