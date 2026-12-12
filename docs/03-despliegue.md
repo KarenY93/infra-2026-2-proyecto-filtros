@@ -187,14 +187,7 @@ Todas las mediciones corrieron sobre el lote estándar de **64 imágenes de $102
 **¿Cuándo conviene dar más hilos a una réplica vs. poner más réplicas?**
 Dar más hilos a una réplica conviene cuando se busca reducir la **latencia** de imágenes grandes individuales dentro de la zona de alta eficiencia de OpenMP (por ejemplo, en nuestro motor 2 hilos dan $E(2) = 0{,}83$, pero 8 hilos caen a $E(8) = 0{,}38$). Poner más réplicas conviene cuando se busca aumentar el ***throughput*** sobre lotes de imágenes independientes y se cuenta con nodos físicos separados (evitando la degradación de `48,48 ms` a `80,36 ms` vista en local), siempre que el despachador y la red no se conviertan en el cuello de botella como ocurrió en GKE al llegar a 3 réplicas.
 
-## 5. Automatización con GitHub Actions y calidad con SonarQube
-
-> *Sección asignada a Persona A (flujo de GitHub Actions, autenticación WIF/llave, evidencia del rollout y configuración/hallazgos de SonarQube).*
-
-
----
-
-## 4. Integración continua, calidad y despliegue automático (GitHub Actions y SonarQube)
+## 5. Integración continua, calidad y despliegue automático (GitHub Actions y SonarQube)
 
 El flujo de integración y entrega continua está definido en [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml) y se ejecuta en cada `push` o `pull_request` hacia `main`, con control de `concurrency` (`cancel-in-progress: true`) para evitar despliegues simultáneos.
 
@@ -237,5 +230,42 @@ flowchart LR
 
 | # | Regla Sonar | Archivo y línea | Por qué importaba | Cómo se corrigió |
 |---|---|---|---|---|
-| 1 | `cpp:S5145` (Logging injection / CWE-117) | `motor/src/main.cpp:98` | `motivo` incluye nombres de filtros provenientes de `argv[1]`; si un argumento contiene saltos de línea o caracteres de control, podría inyectar líneas falsas en la salida de error. | Se sanitizó `motivo` reemplazando cualquier carácter de control (`< 0x20`, incluidos `\r` y `\n`) por espacio antes de imprimir en `std::cerr`. |
+| 1 | `cpp:S5145` (Logging injection / CWE-117) | `motor/src/main.cpp:98` | `motivo` incluye nombres de filtros provenientes de `argv[1]`; si un argumento contiene saltos de línea o caracteres de control, podría inyectar líneas falsas en la salida de error. | Se construyó una cadena nueva `motivo_seguro` copiando únicamente caracteres imprimibles (`>= 0x20` y `!= 0x7f`) y reemplazando el resto por espacios antes de imprimir en `std::cerr`. |
 | 2 | `bash:S7679` (Use `[[` instead of `[`) | `motor/tests/pruebas.sh:100` | El comando `[` está sujeto a expansión de palabras y comportamiento inconsistente entre *shells*; `[[` es nativo de Bash y previene errores si una variable está vacía. | Se reemplazó `if [ "$fallos" -eq 0 ]; then` por `if [[ "$fallos" -eq 0 ]]; then`. |
+
+**Código antes y después:**
+
+1. `motor/src/main.cpp`:
+```cpp
+// Antes
+if (!motivo.empty()) {
+    std::cerr << "motor: " << motivo << "\n";
+    return 1;
+}
+
+// Después
+if (!motivo.empty()) {
+    std::string motivo_seguro;
+    motivo_seguro.reserve(motivo.size());
+    for (const char c : motivo) {
+        const auto uc = static_cast<unsigned char>(c);
+        motivo_seguro.push_back((uc >= 0x20 && uc != 0x7f) ? c : ' ');
+    }
+    std::cerr << "motor: " << motivo_seguro << "\n";
+    return 1;
+}
+```
+
+2. `motor/tests/pruebas.sh`:
+```bash
+# Antes
+if [ "$fallos" -eq 0 ]; then
+
+# Después
+if [[ "$fallos" -eq 0 ]]; then
+```
+
+### Evidencia de ejecución (GitHub Actions y SonarCloud)
+
+- **Corrida verde en `main`**: ejecución `#11` (*Merge pull request #8*, commit `c4a4845`) completada en `3m 7s` con los 4 *jobs* en verde (`Compilación C++/OpenMP` 25s, `Pruebas de corrección y comparador byte a byte` 6s, `Análisis estático con SonarQube` 42s, y `Publicar imagen y desplegar en GKE` 1m 52s).
+- **Tablero de SonarCloud**: rama `main` con estado **Passed** (*Quality Gate* aprobado, `0 issues` abiertos tras la corrección de `cpp:S5145` y `bash:S7679`).
