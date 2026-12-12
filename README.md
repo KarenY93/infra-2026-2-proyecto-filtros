@@ -28,10 +28,10 @@ deploy/nube/      los manifiestos del clúster
 docs/             el informe, en cuatro archivos más el índice
 ```
 
-La escala de grises, el desenfoque de caja de 3x3, el gaussiano separable y
-Sobel tienen versiones secuencial y paralela. El gaussiano directo 5x5 sirve
-como referencia para comparar resultado y rendimiento. El histograma con Otsu
-sigue declarado en `motor/src/filtros.hpp` y pendiente de implementar.
+Todos los filtros del proyecto —escala de grises, desenfoque de caja de 3x3,
+gaussiano separable, Sobel, histograma con ecualización y umbral de Otsu—
+cuentan con versiones secuencial y paralela en OpenMP, además del gaussiano
+directo 5x5 como referencia de comparación.
 
 ## Construir y correr el motor
 
