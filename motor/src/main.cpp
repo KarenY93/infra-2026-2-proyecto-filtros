@@ -95,7 +95,11 @@ int main(int argc, char** argv) {
         Imagen img = leer(entrada);
         const std::string motivo = cadena_invalida(filtros, img.canales);
         if (!motivo.empty()) {
-            std::cerr << "motor: " << motivo << "\n";
+            std::string motivo_seguro = motivo;
+            for (char& c : motivo_seguro) {
+                if (static_cast<unsigned char>(c) < 0x20) c = ' ';
+            }
+            std::cerr << "motor: " << motivo_seguro << "\n";
             return 1;
         }
         // El cronómetro rodea solo los filtros: la lectura y la escritura
