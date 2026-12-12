@@ -235,9 +235,7 @@ flowchart LR
 
 ### Hallazgos de SonarQube corregidos
 
-> [COMPLETAR tras ejecutar el primer análisis en SonarCloud/SonarQube con `SONAR_TOKEN` configurado]
-
 | # | Regla Sonar | Archivo y línea | Por qué importaba | Cómo se corrigió |
 |---|---|---|---|---|
-| 1 | `[COMPLETAR]` | `[COMPLETAR]` | `[COMPLETAR]` | `[COMPLETAR]` |
-| 2 | `[COMPLETAR]` | `[COMPLETAR]` | `[COMPLETAR]` | `[COMPLETAR]` |
+| 1 | `cpp:S5145` (Logging injection / CWE-117) | `motor/src/main.cpp:98` | `motivo` incluye nombres de filtros provenientes de `argv[1]`; si un argumento contiene saltos de línea o caracteres de control, podría inyectar líneas falsas en la salida de error. | Se sanitizó `motivo` reemplazando cualquier carácter de control (`< 0x20`, incluidos `\r` y `\n`) por espacio antes de imprimir en `std::cerr`. |
+| 2 | `bash:S7679` (Use `[[` instead of `[`) | `motor/tests/pruebas.sh:100` | El comando `[` está sujeto a expansión de palabras y comportamiento inconsistente entre *shells*; `[[` es nativo de Bash y previene errores si una variable está vacía. | Se reemplazó `if [ "$fallos" -eq 0 ]; then` por `if [[ "$fallos" -eq 0 ]]; then`. |

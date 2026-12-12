@@ -7,9 +7,9 @@ despachador que reparte el lote entre varios trabajadores.
 
 | Nombre completo | Código | Correo institucional |
 |---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
+| Angel Nicolas Castañeda Valencia | 202459426 | castaneda.angel@correounivalle.edu.co |
+| Karen Andrea Sanabria Gonzalez | 202459413 | karen.sanabria@correounivalle.edu.co |
+| Simon David Tarazona Melo | 202459421 | simon.tarazona@correounivalle.edu.co |
 
 El informe está en [`docs/`](docs/).
 
