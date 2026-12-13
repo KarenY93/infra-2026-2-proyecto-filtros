@@ -223,8 +223,8 @@ flowchart LR
 4. **`publish-and-deploy` (Publicación y despliegue en GKE)**:
    - Depende de `test` y `sonar`, y solo se ejecuta en `push` a `main`.
    - **Autenticación**: usa **Workload Identity Federation (WIF)** mediante `google-github-actions/auth@v2` (`id-token: write`), evitando almacenar llaves JSON estáticas de larga duración en los secretos de GitHub.
-   - **Estrategia de etiquetado**: construye `trabajador/Dockerfile` con caché de Buildx (`type=gha`) y publica la imagen en `us-central1-docker.pkg.dev/infra-filtros-2026-av/filtros/trabajador:${{ github.sha }}`. Se usa exclusivamente el SHA del commit (etiqueta inmutable, nunca `latest`) para garantizar trazabilidad y reproducibilidad en GKE.
-   - **Despliegue y verificación**: actualiza el contenedor `trabajador` del Deployment `trabajador` con `kubectl set image` y verifica la estabilización mediante `kubectl rollout status deployment/trabajador -n default --timeout=180s`, fallando explícitamente si el *rollout* excede los 180 segundos.
+   - **Estrategia de etiquetado**: construye `trabajador/Dockerfile` y `despachador/Dockerfile` con caché de Buildx (`type=gha`) y publica ambas imágenes en Artifact Registry (`trabajador:${{ github.sha }}` y `despachador:${{ github.sha }}`). Se usa exclusivamente el SHA del commit (etiqueta inmutable, nunca `latest`) para garantizar trazabilidad y reproducibilidad en GKE.
+   - **Despliegue y verificación**: aplica los manifiestos de `deploy/nube/`, actualiza `deployment/trabajador` con `kubectl set image` y verifica el *rollout* mediante `kubectl rollout status deployment/trabajador -n default --timeout=300s`. Luego elimina cualquier `job/despachador` previo (`--ignore-not-found`), aplica `deploy/nube/04-despachador-job.yaml` con la imagen `despachador:${{ github.sha }}`, espera su finalización (`kubectl wait --for=condition=complete job/despachador --timeout=300s`) y muestra el estado de pods/PVC/Job y los logs del lote en la salida de Actions.
 
 ### Hallazgos de SonarQube corregidos
 
